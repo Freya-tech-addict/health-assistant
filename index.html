@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>健康与专注助手</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #6C63FF;
+    --accent2: #43C6AC;
+    --accent3: #FF6B6B;
+    --bg: #0f0f1a;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --text: #f0f0f8;
+    --text2: rgba(240,240,248,0.6);
+    --glass: rgba(255,255,255,0.08);
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(108,99,255,0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(67,198,172,0.14) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 10%, rgba(255,107,107,0.10) 0%, transparent 40%);
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header .current-time {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .header .current-date {
+    font-size: 14px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .card-title .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .icon-purple { background: rgba(108,99,255,0.2); }
+  .icon-teal   { background: rgba(67,198,172,0.2); }
+  .icon-red    { background: rgba(255,107,107,0.2); }
+  .icon-blue   { background: rgba(100,180,255,0.2); }
+
+  /* Reminder rows */
+  .reminder-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .reminder-row:last-of-type { border-bottom: none; }
+  .reminder-label {
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .reminder-countdown {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .reminder-countdown.urgent { color: var(--accent3); }
+  .reminder-sublabel {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  /* Progress ring */
+  .ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 8px 0 20px;
+  }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); }
+  .ring-fg {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+  }
+  .ring-text-wrap {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-time {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .ring-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+  .ring-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 200px;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .btn {
+    flex: 1;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #9b59b6);
+    color: #fff;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+  }
+  .btn-danger {
+    background: rgba(255,107,107,0.15);
+    color: var(--accent3);
+    border: 1px solid rgba(255,107,107,0.25);
+  }
+
+  /* Preset chips */
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .chip {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip.active, .chip:hover {
+    background: rgba(108,99,255,0.25);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Custom input */
+  .custom-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+  }
+  .custom-input {
+    flex: 1;
+    height: 40px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 0 14px;
+    outline: none;
+  }
+  .custom-input:focus { border-color: var(--accent); }
+  .custom-label {
+    font-size: 13px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  /* Toggle switches */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info { display: flex; align-items: center; gap: 10px; }
+  .toggle-name { font-size: 14px; color: var(--text); }
+  .toggle-desc { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .switch input { display: none; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+
+  /* Notification bar */
+  .notif-bar {
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .notif-bar button {
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #1a1a2e;
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 32px 28px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .modal .modal-icon { font-size: 52px; margin-bottom: 16px; }
+  .modal h2 { font-size: 22px; margin-bottom: 10px; color: var(--text); }
+  .modal p  { font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 24px; }
+  .modal .btn { max-width: 200px; margin: 0 auto; }
+
+  /* Completed overlay on timer */
+  .done-badge {
+    display: none;
+    background: rgba(67,198,172,0.2);
+    border: 1px solid rgba(67,198,172,0.4);
+    border-radius: 12px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--accent2);
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  /* Stretch guide */
+  .stretch-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .stretch-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent2);
+    min-width: 24px;
+    padding-top: 2px;
+    opacity: 0.8;
+  }
+  .stretch-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stretch-tag {
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(67,198,172,0.15);
+    color: var(--accent2);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  .stretch-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .stretch-desc b { color: var(--text); font-weight: 600; }
+
+  @media (max-width: 400px) {
+    .header .current-time { font-size: 40px; }
+    .ring-time { font-size: 32px; }
+    .ring-container { width: 170px; height: 170px; }
+    .ring-svg { width: 170px; height: 170px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header: clock -->
+  <div class="header">
+    <div class="current-time" id="clock">00:00:00</div>
+    <div class="current-date" id="dateStr"></div>
+  </div>
+
+  <!-- Notification permission bar -->
+  <div class="notif-bar" id="notifBar" style="display:none">
+    <span>开启通知权限，页面在后台时也能收到提醒</span>
+    <button onclick="requestNotifPerm()">授权通知</button>
+  </div>
+
+  <!-- Stand reminder card -->
+  <div class="card" id="standCard">
+    <div class="card-title" style="justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="icon icon-teal">🧍</div>
+        <div>
+          <div style="font-size:15px;font-weight:600">站立拉伸提醒</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">每 40 分钟提醒一次</div>
+        </div>
+      </div>
+      <label class="switch" style="flex-shrink:0">
+        <input type="checkbox" id="standEnabled" onchange="toggleStand(this.checked)" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div id="standBody">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px">
+        <div class="reminder-countdown" id="standCountdown">40:00</div>
+        <div style="font-size:12px;color:var(--text2)">距下次提醒</div>
+      </div>
+      <div class="btn-row" style="margin-bottom:20px">
+        <button class="btn btn-secondary" id="standPauseBtn" onclick="toggleStandPause()">⏸ 暂停</button>
+        <button class="btn btn-danger" onclick="resetStand()">↺ 重置</button>
+      </div>
+
+      <!-- Stretch guide -->
+      <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:16px">
+        <div onclick="toggleStretchGuide()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:4px 0 12px">
+          <div style="font-size:13px;font-weight:600;color:var(--text2);letter-spacing:0.5px">📋 站立拉伸动作指南（共 6 式）</div>
+          <span id="stretchArrow" style="font-size:18px;color:var(--text2);transition:transform 0.3s;display:inline-block;line-height:1">▾</span>
+        </div>
+        <div id="stretchGuideBody" style="overflow:hidden;max-height:0;transition:max-height 0.45s ease">
+
+        <div class="stretch-item">
+          <div class="stretch-num">01</div>
+          <div class="stretch-content">
+            <div class="stretch-title">颈部侧拉 <span class="stretch-tag">颈椎</span></div>
+            <div class="stretch-desc">站直，右手轻搭头左侧，缓慢将头向右肩拉，耳朵尽量靠近肩膀，感受颈部左侧拉伸感。保持 <b>15 秒</b>，还原。换左侧重复。<br>⚠️ 动作要轻柔，不要强行压头</div>
+          </div>
+        </div>
+
+        <div class="stretch-item">
+          <div class="stretch-num">02</div>
+          <div class="stretch-content">
+            <div class="stretch-title">肩胛后缩 <span class="stretch-tag">含胸驼背</span></div>
+            <div class="stretch-desc">双手在脑后交叉，手臂拉直与地面平行，用力将两块肩胛骨向中间靠拢，挺胸抬头。保持 <b>10 秒</b>，重复 <b>5 次</b>。<br>⚠️ 保持呼吸，不要憋气</div>
+          </div>
+        </div>
+
+        <div class="stretch-item">
+          <div class="stretch-num">03</div>
+          <div class="stretch-content">
+            <div class="stretch-title">躯干侧弯 <span class="stretch-tag">腰部两侧</span></div>
+            <div class="stretch-desc">站直，双手交叉举过头顶翻掌朝上，收腹，身体缓慢向右侧弯，感受左侧腰拉伸。保持 <b>15 秒</b>，回正，再向左侧弯。<br>⚠️ 不要向前弯腰，保持身体在同一平面</div>
+          </div>
+        </div>
+
+        <div class="stretch-item">
+          <div class="stretch-num">04</div>
+          <div class="stretch-content">
+            <div class="stretch-title">脊柱旋转 <span class="stretch-tag">腰背</span></div>
+            <div class="stretch-desc">站直双脚与肩同宽，双臂平举，以腰为轴缓慢向右转体至最大幅度，目光随手转动，保持 <b>10 秒</b>。还原后向左重复。<br>⚠️ 腰部主动发力，膝盖不要跟着转</div>
+          </div>
+        </div>
+
+        <div class="stretch-item">
+          <div class="stretch-num">05</div>
+          <div class="stretch-content">
+            <div class="stretch-title">髂腰肌拉伸 <span class="stretch-tag">髋部/预防腰突</span></div>
+            <div class="stretch-desc">右脚向前迈一大步呈弓步，左膝跪地（或悬空），重心前移，感受左侧腹股沟有明显拉伸感。保持 <b>20 秒</b>，换腿。<br>⚠️ 腰背挺直，不要向前弓腰</div>
+          </div>
+        </div>
+
+        <div class="stretch-item" style="border-bottom:none">
+          <div class="stretch-num">06</div>
+          <div class="stretch-content">
+            <div class="stretch-title">踮脚提踵 <span class="stretch-tag">小腿/促进血液循环</span></div>
+            <div class="stretch-desc">双脚并拢站立，缓慢踮起脚尖到最高点，保持 <b>3 秒</b>，再缓慢落下。连续做 <b>15 次</b>。可扶椅背保持平衡。<br>⚠️ 动作要慢，感受小腿肌肉收缩</div>
+          </div>
+        </div>
+
+        <div style="background:rgba(67,198,172,0.08);border:1px solid rgba(67,198,172,0.2);border-radius:10px;padding:10px 14px;margin-top:14px;font-size:12px;color:var(--text2);line-height:1.7">
+          💡 <b style="color:var(--accent2)">小提示：</b>全套做完约 3 分钟。拉伸时配合缓慢深呼吸，感到轻微拉伸感即可，切勿强行拉到痛。如有颈椎/腰椎病史，请遵医嘱调整幅度。
+        </div>
+        </div><!-- /stretchGuideBody -->
+      </div>
+    </div>
+    <div id="standOff" style="display:none;padding:10px 0;font-size:13px;color:var(--text2);text-align:center">站立提醒已关闭</div>
+  </div>
+
+  <!-- Water reminder card -->
+  <div class="card" id="waterCard">
+    <div class="card-title" style="justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="icon icon-blue">💧</div>
+        <div>
+          <div style="font-size:15px;font-weight:600">喝水提醒</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">每 60 分钟提醒一次</div>
+        </div>
+      </div>
+      <label class="switch" style="flex-shrink:0">
+        <input type="checkbox" id="waterEnabled" onchange="toggleWater(this.checked)" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div id="waterBody">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px">
+        <div class="reminder-countdown" id="waterCountdown">60:00</div>
+        <div style="font-size:12px;color:var(--text2)">距下次提醒</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="waterPauseBtn" onclick="toggleWaterPause()">⏸ 暂停</button>
+        <button class="btn btn-danger" onclick="resetWater()">↺ 重置</button>
+      </div>
+    </div>
+    <div id="waterOff" style="display:none;padding:10px 0;font-size:13px;color:var(--text2);text-align:center">喝水提醒已关闭</div>
+  </div>
+
+  <!-- Focus timer -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon icon-purple">🎯</div>
+      专注倒计时
+    </div>
+
+    <div class="chip-row" id="presetChips">
+      <div class="chip" onclick="setPreset(15)">15 分钟</div>
+      <div class="chip active" onclick="setPreset(25)">25 分钟</div>
+      <div class="chip" onclick="setPreset(45)">45 分钟</div>
+      <div class="chip" onclick="setPreset(60)">60 分钟</div>
+    </div>
+
+    <div class="custom-row" style="margin-bottom: 20px;">
+      <span class="custom-label">自定义：</span>
+      <input class="custom-input" id="customMin" type="number" min="1" max="120" placeholder="分钟数" />
+      <button class="btn btn-secondary" style="flex:0;width:64px;font-size:13px" onclick="applyCustom()">确定</button>
+    </div>
+
+    <div class="done-badge" id="doneBadge">✅ 专注完成！好好休息一下吧</div>
+
+    <div class="ring-wrap">
+      <div class="ring-container">
+        <svg class="ring-svg" width="200" height="200" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6C63FF"/>
+              <stop offset="100%" stop-color="#43C6AC"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="100" cy="100" r="88" stroke-width="10"/>
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88" stroke-width="10"
+            stroke-dasharray="553" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-text-wrap">
+          <div class="ring-time" id="timerDisplay">25:00</div>
+          <div class="ring-label" id="timerStatus">准备开始</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="timerStartBtn" onclick="timerToggle()">▶ 开始</button>
+      <button class="btn btn-danger" onclick="timerReset()">↺ 重置</button>
+    </div>
+  </div>
+
+  <!-- Notification settings -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon icon-blue">🔔</div>
+      提醒方式设置
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <div class="toggle-name">🔔 弹窗通知</div>
+          <div class="toggle-desc">浏览器系统通知</div>
+        </div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggleNotif" onchange="saveSetting('notif', this.checked)" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <div class="toggle-name">🎵 铃声提醒</div>
+          <div class="toggle-desc">Web Audio 生成叮声</div>
+        </div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggleSound" onchange="saveSetting('sound', this.checked)" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div>
+          <div class="toggle-name">📳 震动</div>
+          <div class="toggle-desc">移动设备震动反馈</div>
+        </div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggleVibrate" onchange="saveSetting('vibrate', this.checked)" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Alert Modal -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal">
+    <div class="modal-icon" id="alertIcon">⏰</div>
+    <h2 id="alertTitle">提醒</h2>
+    <p id="alertMsg">该活动了！</p>
+    <button class="btn btn-primary" onclick="closeModal()">知道了 👍</button>
+  </div>
+</div>
+
+<script>
+// ── State ───────────────────────────────────────────────────────
+const STAND_TOTAL = 40 * 60;
+const WATER_TOTAL = 60 * 60;
+const CIRC = 2 * Math.PI * 88;
+
+let standSec = STAND_TOTAL;
+let waterSec = WATER_TOTAL;
+let standActive = true;
+let waterActive = true;
+let standPaused = false;
+let waterPaused = false;
+
+let focusTotalSec = 25 * 60;
+let focusRemainSec = 25 * 60;
+let focusRunning = false;
+let focusInterval = null;
+let focusDone = false;
+
+let audioCtx = null;
+
+// ── Load settings ───────────────────────────────────────────────
+function loadSettings() {
+  const s = JSON.parse(localStorage.getItem('hfa_settings') || '{}');
+  document.getElementById('toggleNotif').checked   = s.notif   !== false;
+  document.getElementById('toggleSound').checked   = s.sound   !== false;
+  document.getElementById('toggleVibrate').checked = s.vibrate !== false;
+  const savedMin = parseInt(s.focusMin) || 25;
+  setFocusMinutes(savedMin, false);
+  highlightChip(savedMin);
+  // Restore per-reminder toggles
+  const standOn = s.standActive !== false;
+  const waterOn = s.waterActive !== false;
+  document.getElementById('standEnabled').checked = standOn;
+  document.getElementById('waterEnabled').checked = waterOn;
+  toggleStand(standOn);
+  toggleWater(waterOn);
+}
+function saveSetting(key, val) {
+  const s = JSON.parse(localStorage.getItem('hfa_settings') || '{}');
+  s[key] = val;
+  localStorage.setItem('hfa_settings', JSON.stringify(s));
+}
+
+// ── Clock ───────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  const days = ['日','一','二','三','四','五','六'];
+  document.getElementById('dateStr').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${days[now.getDay()]}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Health reminders ticker ─────────────────────────────────────
+function fmtTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2,'0');
+  const s = String(sec % 60).padStart(2,'0');
+  return `${m}:${s}`;
+}
+
+function reminderTick() {
+  // Stand
+  if (standActive && !standPaused) {
+    standSec--;
+    if (standSec <= 0) { standSec = STAND_TOTAL; triggerAlert('stand'); }
+    const sc = document.getElementById('standCountdown');
+    sc.textContent = fmtTime(standSec);
+    sc.className = 'reminder-countdown' + (standSec <= 120 ? ' urgent' : '');
+  }
+  // Water
+  if (waterActive && !waterPaused) {
+    waterSec--;
+    if (waterSec <= 0) { waterSec = WATER_TOTAL; triggerAlert('water'); }
+    const wc = document.getElementById('waterCountdown');
+    wc.textContent = fmtTime(waterSec);
+    wc.className = 'reminder-countdown' + (waterSec <= 120 ? ' urgent' : '');
+  }
+}
+setInterval(reminderTick, 1000);
+
+function toggleStretchGuide() {
+  const body = document.getElementById('stretchGuideBody');
+  const arrow = document.getElementById('stretchArrow');
+  const open = body.style.maxHeight !== '0px' && body.style.maxHeight !== '';
+  if (open) {
+    body.style.maxHeight = '0px';
+    arrow.style.transform = 'rotate(0deg)';
+  } else {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    arrow.style.transform = 'rotate(180deg)';
+  }
+}
+
+function toggleStand(on) {
+  standActive = on;
+  saveSetting('standActive', on);
+  document.getElementById('standBody').style.display = on ? '' : 'none';
+  document.getElementById('standOff').style.display  = on ? 'none' : '';
+  if (on) { standSec = STAND_TOTAL; standPaused = false; updateStandBtn(); document.getElementById('standCountdown').textContent = fmtTime(STAND_TOTAL); }
+}
+function toggleStandPause() {
+  standPaused = !standPaused;
+  if (!standPaused) { standSec = STAND_TOTAL; document.getElementById('standCountdown').textContent = fmtTime(STAND_TOTAL); }
+  updateStandBtn();
+}
+function resetStand() { standSec = STAND_TOTAL; standPaused = false; updateStandBtn(); document.getElementById('standCountdown').textContent = fmtTime(STAND_TOTAL); }
+function updateStandBtn() {
+  const btn = document.getElementById('standPauseBtn');
+  btn.textContent = standPaused ? '▶ 恢复' : '⏸ 暂停';
+  btn.className   = standPaused ? 'btn btn-danger' : 'btn btn-secondary';
+}
+
+function toggleWater(on) {
+  waterActive = on;
+  saveSetting('waterActive', on);
+  document.getElementById('waterBody').style.display = on ? '' : 'none';
+  document.getElementById('waterOff').style.display  = on ? 'none' : '';
+  if (on) { waterSec = WATER_TOTAL; waterPaused = false; updateWaterBtn(); document.getElementById('waterCountdown').textContent = fmtTime(WATER_TOTAL); }
+}
+function toggleWaterPause() {
+  waterPaused = !waterPaused;
+  if (!waterPaused) { waterSec = WATER_TOTAL; document.getElementById('waterCountdown').textContent = fmtTime(WATER_TOTAL); }
+  updateWaterBtn();
+}
+function resetWater() { waterSec = WATER_TOTAL; waterPaused = false; updateWaterBtn(); document.getElementById('waterCountdown').textContent = fmtTime(WATER_TOTAL); }
+function updateWaterBtn() {
+  const btn = document.getElementById('waterPauseBtn');
+  btn.textContent = waterPaused ? '▶ 恢复' : '⏸ 暂停';
+  btn.className   = waterPaused ? 'btn btn-danger' : 'btn btn-secondary';
+}
+
+// ── Focus timer ─────────────────────────────────────────────────
+function setFocusMinutes(min, save = true) {
+  focusTotalSec = min * 60;
+  focusRemainSec = focusTotalSec;
+  focusDone = false;
+  document.getElementById('doneBadge').style.display = 'none';
+  updateTimerUI();
+  if (save) saveSetting('focusMin', min);
+}
+
+function highlightChip(min) {
+  const presets = [15,25,45,60];
+  document.querySelectorAll('#presetChips .chip').forEach((c, i) => {
+    c.className = presets[i] === min ? 'chip active' : 'chip';
+  });
+}
+
+function setPreset(min) {
+  if (focusRunning) return;
+  setFocusMinutes(min);
+  highlightChip(min);
+  document.getElementById('customMin').value = '';
+}
+
+function applyCustom() {
+  if (focusRunning) return;
+  const v = parseInt(document.getElementById('customMin').value);
+  if (v > 0 && v <= 120) {
+    setFocusMinutes(v);
+    document.querySelectorAll('#presetChips .chip').forEach(c => c.className = 'chip');
+  }
+}
+
+function updateTimerUI() {
+  document.getElementById('timerDisplay').textContent = fmtTime(focusRemainSec);
+  const pct = focusRemainSec / focusTotalSec;
+  const offset = CIRC * (1 - pct);
+  document.getElementById('ringFg').style.strokeDashoffset = offset;
+  document.getElementById('timerStatus').textContent =
+    focusRunning ? '专注中…' : (focusDone ? '已完成' : '准备开始');
+  document.getElementById('timerStartBtn').textContent =
+    focusRunning ? '⏸ 暂停' : (focusDone ? '▶ 再来一轮' : '▶ 开始');
+}
+
+function timerToggle() {
+  if (focusDone) { setFocusMinutes(focusTotalSec / 60); return; }
+  if (focusRunning) {
+    focusRunning = false;
+    clearInterval(focusInterval);
+  } else {
+    focusRunning = true;
+    focusInterval = setInterval(() => {
+      focusRemainSec--;
+      if (focusRemainSec <= 0) {
+        focusRemainSec = 0;
+        focusRunning = false;
+        focusDone = true;
+        clearInterval(focusInterval);
+        document.getElementById('doneBadge').style.display = 'block';
+        triggerAlert('focus');
+      }
+      updateTimerUI();
+    }, 1000);
+  }
+  updateTimerUI();
+}
+
+function timerReset() {
+  focusRunning = false;
+  clearInterval(focusInterval);
+  focusDone = false;
+  focusRemainSec = focusTotalSec;
+  document.getElementById('doneBadge').style.display = 'none';
+  updateTimerUI();
+}
+
+// ── Alert system ────────────────────────────────────────────────
+const ALERTS = {
+  stand: { icon: '🧍', title: '该站起来啦！', msg: '久坐伤腰！站起来伸个懒腰、活动活动颈椎和腰椎吧 💪' },
+  water: { icon: '💧', title: '记得喝水哦！', msg: '适量补水有助于保持专注和新陈代谢，来一杯温水吧 🥤' },
+  focus: { icon: '🎉', title: '专注时段结束！', msg: '恭喜完成一个专注轮次！休息 5 分钟，眺望远方放松眼睛吧 😊' },
+};
+
+function triggerAlert(type) {
+  const a = ALERTS[type];
+  playBeep();
+  vibrateDevice();
+  sendNotification(a.title, a.msg);
+  showModal(a.icon, a.title, a.msg);
+}
+
+function showModal(icon, title, msg) {
+  document.getElementById('alertIcon').textContent = icon;
+  document.getElementById('alertTitle').textContent = title;
+  document.getElementById('alertMsg').textContent = msg;
+  document.getElementById('alertModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('alertModal').classList.remove('show');
+}
+document.getElementById('alertModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function playBeep() {
+  if (!document.getElementById('toggleSound').checked) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523, 659, 784];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.18);
+      gain.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.18);
+      gain.gain.linearRampToValueAtTime(0.35, audioCtx.currentTime + i * 0.18 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.18 + 0.4);
+      osc.start(audioCtx.currentTime + i * 0.18);
+      osc.stop(audioCtx.currentTime + i * 0.18 + 0.45);
+    });
+  } catch(e) {}
+}
+
+function vibrateDevice() {
+  if (!document.getElementById('toggleVibrate').checked) return;
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+function sendNotification(title, body) {
+  if (!document.getElementById('toggleNotif').checked) return;
+  if (Notification.permission === 'granted') {
+    new Notification(title, { body, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text y="52" font-size="52">⏰</text></svg>' });
+  }
+}
+
+// ── Notification permission ─────────────────────────────────────
+function checkNotifPerm() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    document.getElementById('notifBar').style.display = 'flex';
+  }
+}
+function requestNotifPerm() {
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') document.getElementById('notifBar').style.display = 'none';
+  });
+}
+
+// ── Init ────────────────────────────────────────────────────────
+loadSettings();
+checkNotifPerm();
+updateTimerUI();
+</script>
+</body>
+</html>
